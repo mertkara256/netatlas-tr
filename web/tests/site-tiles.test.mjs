@@ -74,6 +74,28 @@ test("a failed read is not kept: the next reader fetches again", async (t) => {
   assert.deepEqual(reads, ["7/75/48", "7/75/48", "7/75/48"]);
 });
 
+test("an evicted read that fails does not remove the replacement tile", async (t) => {
+  t.mock.timers.enable({ apis: ["setTimeout"] });
+  const { promise: retry, reject: failRetry } = Promise.withResolvers();
+  const { siteTile } = loadSiteTiles([
+    { getZxy: () => Promise.reject(new Error("Failed to fetch")) },
+    { getZxy: () => retry },
+    { getZxy: async () => ({ data: tileBytes() }) },
+  ]);
+  const first = siteTile("kareler-guncel", 8, 75, 48);
+  await setImmediate();
+  t.mock.timers.tick(1000);
+  await setImmediate();
+
+  for (let x = 0; x < 128; x++) siteTile("kareler-guncel", 8, x, 49);
+  const replacement = siteTile("kareler-guncel", 8, 75, 48);
+  assert.notEqual(replacement, first);
+
+  failRetry(new Error("Failed to fetch"));
+  await assert.rejects(first, /Failed to fetch/);
+  assert.equal(siteTile("kareler-guncel", 8, 75, 48), replacement);
+});
+
 /** siteArchive.ts with a stand-in PMTiles class that reads nothing. */
 function loadArchives() {
   class TestArchive {}
