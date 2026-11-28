@@ -88,6 +88,32 @@ test("Turkish search opens the region panel, updates the URL hash, and closes on
   expect(errors).toEqual([]);
 });
 
+test("a search selection stays open when the district from the address finishes loading", async ({ page }) => {
+  await stubOpenFreeMap(page);
+  const { promise: releaseDistricts, resolve: release } = Promise.withResolvers<void>();
+  await page.route("**/data/ilceler.json", async (route) => {
+    await releaseDistricts;
+    await route.fulfill({ response: await route.fetch() });
+  });
+
+  const districtRequest = page.waitForRequest("**/data/ilceler.json");
+  await page.goto("./#s=ilceler:TUR034011");
+  await districtRequest;
+
+  const search = page.getByRole("combobox", { name: "İl ya da ilçe ara" });
+  await search.fill("sanliurfa");
+  await page.getByRole("option", { name: /Şanlıurfa/ }).click();
+  const panel = page.getByRole("complementary", { name: "Bölge bilgileri" });
+  const province = panel.getByRole("heading", { level: 2, name: "Şanlıurfa" });
+  await expect(province).toBeVisible();
+
+  // The table shows when the district data has been rendered.
+  await page.getByRole("group", { name: "Gösterim" }).getByRole("button", { name: "Tablo" }).click();
+  release();
+  await expect(page.getByRole("table", { name: /^İlçeler,/ })).toBeVisible();
+  await expect(province).toBeVisible();
+});
+
 test("controls switch metric, view, period, and period comparison divider", async ({ page }) => {
   await stubOpenFreeMap(page);
   const errors = watchErrors(page);

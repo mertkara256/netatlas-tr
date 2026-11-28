@@ -50,6 +50,7 @@ export default function Atlas({ periods }: { periods: PeriodInfo[] }) {
   // An area named in the address waits here until its kind is loaded, which tells whether it exists,
   // with the position the address gives, if any, for once its panel has opened.
   const [pending, setPending] = useState<{ kind: AreaKind; code: string; camera: Camera | null } | null>(null);
+  const [fitTo, setFitTo] = useState<{ kind: AreaKind; code: string } | null>(null);
   // The table lists provinces in the province view and districts otherwise (cells are too many).
   const tableKind: AreaKind = view === "iller" ? "iller" : "ilceler";
 
@@ -89,7 +90,12 @@ export default function Atlas({ periods }: { periods: PeriodInfo[] }) {
     set(value);
     setHover(null);
   };
-  const closePanel = useCallback(() => setSelection(null), []);
+  const selectArea = useCallback((next: Selection | null) => {
+    setPending(null);
+    setFitTo(null);
+    setSelection(next);
+  }, []);
+  const closePanel = useCallback(() => selectArea(null), [selectArea]);
 
   // Playing steps through the periods from the first, each shown once the map has drawn it. Picking a
   // period or the table stops it.
@@ -171,7 +177,7 @@ export default function Atlas({ periods }: { periods: PeriodInfo[] }) {
   // be flown to again.
   const [focus, setFocus] = useState<{ bbox: Place["bbox"]; count: number } | null>(null);
   const pickPlace = (place: Place) => {
-    setSelection({ kind: place.tur === "il" ? "iller" : "ilceler", code: place.kod });
+    selectArea({ kind: place.tur === "il" ? "iller" : "ilceler", code: place.kod });
     setFocus((last) => ({ bbox: place.bbox, count: (last?.count ?? 0) + 1 }));
     setHover(null);
   };
@@ -218,7 +224,6 @@ export default function Atlas({ periods }: { periods: PeriodInfo[] }) {
   // A named area that exists opens its panel once its kind is loaded; one that does not (or Türkiye's
   // own entry) is dropped quietly. The map then goes to the address's position, so it is the one
   // seen beside the panel, or without one flies to the area as to a search result.
-  const [fitTo, setFitTo] = useState<{ kind: AreaKind; code: string } | null>(null);
   const pendingAreas = pending && areas[pending.kind];
   if (pending && pendingAreas) {
     setPending(null);
@@ -370,7 +375,7 @@ export default function Atlas({ periods }: { periods: PeriodInfo[] }) {
             jump={jump}
             focus={focus}
             onHover={setHover}
-            onSelect={setSelection}
+            onSelect={selectArea}
             onDrawn={setDrawnPeriod}
             onMap={setMainMap}
           />
@@ -386,7 +391,7 @@ export default function Atlas({ periods }: { periods: PeriodInfo[] }) {
                   selection={selection}
                   focus={null}
                   onHover={setHover}
-                  onSelect={setSelection}
+                  onSelect={selectArea}
                   onMap={setLeftMap}
                   secondary
                 />
@@ -424,7 +429,7 @@ export default function Atlas({ periods }: { periods: PeriodInfo[] }) {
               provinces={areas.iller}
               period={period}
               metric={metric}
-              onSelect={setSelection}
+              onSelect={selectArea}
             />
           ) : (
             <p className={styles.loading}>
@@ -443,7 +448,7 @@ export default function Atlas({ periods }: { periods: PeriodInfo[] }) {
             heatMap={view === "kareler"}
             mapHidden={display === "tablo"}
             onClose={closePanel}
-            onSelect={setSelection}
+            onSelect={selectArea}
           />
         )}
       </div>

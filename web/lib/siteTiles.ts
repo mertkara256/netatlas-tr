@@ -17,13 +17,14 @@ export function siteTile(name: string, z: number, x: number, y: number): Promise
   if (tile) tiles.delete(key);
   else {
     let archive: ReturnType<typeof siteArchive> | undefined;
-    tile = retryOnce(
+    const request = retryOnce(
       () => (archive = siteArchive(name)).getZxy(z, x, y),
       () => archive && invalidateSiteArchive(archive),
     ).then((found) => found?.data).catch((error) => {
-      tiles.delete(key);
+      if (tiles.get(key) === request) tiles.delete(key);
       throw error;
     });
+    tile = request;
   }
   tiles.set(key, tile);
   if (tiles.size > CACHED_TILES) tiles.delete(tiles.keys().next().value!);
