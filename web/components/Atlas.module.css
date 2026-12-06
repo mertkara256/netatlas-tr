@@ -1,57 +1,3 @@
-/* One slim row, so the map takes the page. */
-.header {
-  display: flex;
-  align-items: center;
-  gap: 8px 20px;
-  min-height: 56px;
-  padding: 8px 16px;
-  background: var(--surface);
-  border-bottom: 1px solid var(--border);
-}
-
-.brand {
-  display: flex;
-  align-items: baseline;
-  gap: 12px;
-  flex: 1 1 auto;
-  min-width: 0;
-}
-
-.title {
-  margin: 0;
-  font-size: 18px;
-  white-space: nowrap;
-}
-
-.subtitle {
-  margin: 0;
-  overflow: hidden;
-  color: var(--ink-2);
-  font-size: 14px;
-  white-space: nowrap;
-  text-overflow: ellipsis;
-}
-
-.nav {
-  display: flex;
-  gap: 14px;
-}
-
-.navLink {
-  color: var(--accent);
-  font-size: 15px;
-  white-space: nowrap;
-  text-underline-offset: 2px;
-}
-
-/* Under 400px the links no longer fit beside the title, and a second row would take height from the
-   map; the fiber page is also linked from every province's panel. */
-@media (max-width: 400px) {
-  .navWide {
-    display: none;
-  }
-}
-
 .loading {
   flex: 1;
   margin: 0;
@@ -93,21 +39,78 @@
   outline-offset: 2px;
 }
 
+/* Header Share button (slotted into SiteHeader actions on the map page). */
+.shareBtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 32px;
+  padding: 0 10px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: transparent;
+  color: var(--ink-2);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color 0.14s, color 0.14s, border-color 0.14s;
+}
+
+.shareBtn:hover {
+  background: var(--wash);
+  border-color: var(--border-strong);
+  color: var(--ink);
+}
+
+.shareBtn:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.shareBtnDone {
+  border-color: var(--positive);
+  background: var(--positive-soft);
+  color: var(--positive);
+}
+
+.shareBtnDone:hover {
+  border-color: var(--positive);
+  background: var(--positive-soft);
+  color: var(--positive);
+}
+
 .search {
   position: relative;
-  flex: 0 1 280px;
+  width: 100%;
   min-width: 0;
+}
+
+.searchIcon {
+  position: absolute;
+  left: 10px;
+  top: 50%;
+  color: var(--muted);
+  transform: translateY(-50%);
+  pointer-events: none;
 }
 
 .search input {
   width: 100%;
-  padding: 7px 11px;
+  padding: 6px 11px 6px 32px;
   border: 1px solid var(--border);
   border-radius: 9px;
   background: var(--page);
   color: var(--ink);
   font: inherit;
   font-size: 14px;
+  transition: border-color 0.14s, box-shadow 0.14s;
+}
+
+.search input:hover {
+  border-color: var(--border-strong);
 }
 
 .search input:focus-visible {
@@ -117,15 +120,15 @@
 
 .results {
   position: absolute;
-  z-index: 10;
-  top: calc(100% + 4px);
+  z-index: 30;
+  top: calc(100% + 5px);
   left: 0;
   right: 0;
   margin: 0;
   padding: 4px;
   list-style: none;
   border: 1px solid var(--border);
-  border-radius: 10px;
+  border-radius: 11px;
   background: var(--surface);
   box-shadow: var(--shadow);
 }
@@ -133,13 +136,13 @@
 .searchError,
 .searchStatus {
   position: absolute;
-  z-index: 10;
-  top: calc(100% + 4px);
+  z-index: 30;
+  top: calc(100% + 5px);
   left: 0;
   right: 0;
   padding: 9px 11px;
   border: 1px solid var(--border);
-  border-radius: 10px;
+  border-radius: 11px;
   background: var(--surface);
   box-shadow: var(--shadow);
   font-size: 13px;
@@ -203,33 +206,45 @@
   gap: 2px;
   padding: 3px;
   border: 1px solid var(--border);
-  border-radius: 10px;
+  border-radius: 11px;
   background: var(--wash);
 }
 
 .segmented button {
   font: inherit;
-  font-size: 14px;
+  font-size: 13.5px;
+  font-weight: 500;
   border: 0;
-  border-radius: 7px;
+  border-radius: 8px;
   padding: 5px 11px;
   background: transparent;
   color: var(--ink-2);
   cursor: pointer;
+  transition: background-color 0.14s, color 0.14s;
+}
+
+.segmented button:hover {
+  background: var(--wash-hover);
+  color: var(--ink);
 }
 
 .segmented button[aria-pressed="true"] {
-  background: var(--surface);
+  background: var(--surface-elevated);
   color: var(--ink);
   font-weight: 600;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.15);
+  box-shadow: var(--shadow-sm);
 }
 
 .segmented button:focus-visible,
 .play:focus-visible,
 .legendInfo:focus-visible,
 .compareToggle:focus-visible,
-.compareHandle:focus-visible {
+.compareHandle:focus-visible,
+.exploreBtn:focus-visible,
+.exploreItem:focus-visible,
+.hudToggle:focus-visible,
+.storyNext:focus-visible,
+.storyClose:focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 1px;
 }
@@ -238,10 +253,10 @@
    zoom buttons sit under that, MapView.css). Unlabelled; each group keeps its aria-label. */
 .mapControls {
   position: absolute;
-  z-index: 1;
-  top: 10px;
-  left: 10px;
-  right: 10px;
+  z-index: 4;
+  top: 12px;
+  left: 12px;
+  right: 12px;
   display: flex;
   justify-content: space-between;
   align-items: flex-start;
@@ -256,6 +271,7 @@
 .mapControlsMain {
   display: flex;
   flex-wrap: wrap;
+  align-items: center;
   gap: 8px;
   pointer-events: none;
 }
@@ -273,6 +289,376 @@
   box-shadow: var(--shadow);
 }
 
+/* Guided "Keşfet" stories menu beside the floating map controls. */
+.exploreWrap {
+  position: relative;
+}
+
+.exploreBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 36px;
+  padding: 0 12px;
+  border: 1px solid var(--border);
+  border-radius: 11px;
+  background: var(--surface);
+  box-shadow: var(--shadow);
+  color: var(--ink);
+  font: inherit;
+  font-size: 13.5px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.14s, border-color 0.14s, color 0.14s;
+}
+
+.exploreBtn:hover {
+  border-color: var(--border-strong);
+  background: var(--surface-elevated);
+}
+
+.exploreBtnActive {
+  border-color: var(--accent-border);
+  color: var(--accent);
+}
+
+.exploreChevron {
+  color: var(--muted);
+}
+
+.exploreMenu {
+  position: absolute;
+  z-index: 12;
+  top: calc(100% + 8px);
+  left: 0;
+  width: 320px;
+  max-width: calc(100vw - 24px);
+  max-height: min(460px, calc(100dvh - 180px));
+  overflow-y: auto;
+  padding: 6px;
+  border: 1px solid var(--border-strong);
+  border-radius: 13px;
+  background: var(--surface);
+  box-shadow: var(--shadow);
+}
+
+.exploreHeading {
+  margin: 4px 10px 6px;
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.exploreList {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.exploreList li + li::before {
+  content: "";
+  display: block;
+  height: 1px;
+  margin: 2px 10px;
+  background: var(--border);
+}
+
+.exploreItem {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  width: 100%;
+  padding: 9px 10px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 0.14s, color 0.14s;
+}
+
+.exploreItem:hover {
+  background: var(--wash);
+}
+
+.exploreItemActive {
+  background: var(--accent-soft);
+}
+
+.exploreItemTop {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.exploreItemTitle {
+  font-size: 13.5px;
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.exploreCue {
+  flex: none;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.exploreItemActive .exploreItemTitle,
+.exploreItemActive .exploreCue {
+  color: var(--accent);
+}
+
+.exploreItemDesc {
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.38;
+}
+
+/* Live Türkiye KPI HUD: sits over the upper-left corner (Black Sea / Thrace edge), never covering Türkiye. */
+.hud {
+  position: absolute;
+  z-index: 2;
+  top: 58px;
+  left: 12px;
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  max-width: calc(100% - 76px);
+  padding: 7px 8px 7px 13px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--surface);
+  box-shadow: var(--shadow);
+  transition: border-color 0.2s;
+}
+
+.hudPlaying {
+  border-color: var(--accent-border);
+}
+
+.hudCollapsed {
+  gap: 8px;
+}
+
+.hudMain {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+}
+
+.hudEyebrow {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--muted);
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.hudPeriod {
+  color: var(--ink-2);
+}
+
+.hudSep {
+  opacity: 0.45;
+}
+
+.liveDot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-soft);
+  animation: hud-pulse 1.2s ease-in-out infinite;
+}
+
+@keyframes hud-pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.45; }
+}
+
+.hudValueRow {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  white-space: nowrap;
+}
+
+.hudValue {
+  font-size: 18px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.025em;
+  line-height: 1.2;
+}
+
+.hudLeftVal {
+  color: var(--ink-2);
+  font-weight: 500;
+}
+
+.hudArrow {
+  color: var(--muted);
+  font-weight: 400;
+}
+
+.hudDelta {
+  padding: 2px 7px;
+  border-radius: 6px;
+  background: var(--wash);
+  color: var(--ink-2);
+  font-size: 12px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.hudDeltaPos {
+  background: var(--positive-soft);
+  color: var(--positive);
+}
+
+.hudMeta {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding-left: 12px;
+  border-left: 1px solid var(--border);
+  color: var(--ink-2);
+  font-size: 12.5px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.hudToggle {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+  transition: background-color 0.14s, color 0.14s;
+}
+
+.hudToggle:hover {
+  background: var(--wash);
+  color: var(--ink);
+}
+
+/* Active curated story caption pill sitting directly above the dock. */
+.storyBanner {
+  position: absolute;
+  z-index: 2;
+  left: 12px;
+  bottom: 82px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  max-width: min(680px, calc(100% - 24px));
+  padding: 8px 10px 8px 12px;
+  border: 1px solid var(--accent-border);
+  border-radius: 12px;
+  background: var(--surface);
+  box-shadow: var(--shadow);
+  font-size: 13px;
+}
+
+.storyBannerBody {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  min-width: 0;
+}
+
+.storyStep {
+  flex: none;
+  padding: 1px 6px;
+  border-radius: 6px;
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-size: 11.5px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.storyBannerText {
+  color: var(--ink-2);
+  line-height: 1.38;
+}
+
+.storyBannerText strong {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.storyBannerActions {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.storyNext {
+  padding: 4px 9px;
+  border: 1px solid var(--accent-border);
+  border-radius: 8px;
+  background: var(--accent-soft);
+  color: var(--accent);
+  font: inherit;
+  font-size: 12.5px;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color 0.14s;
+}
+
+.storyNext:hover {
+  background: var(--accent);
+  color: var(--page);
+}
+
+.storyClose {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  background: transparent;
+  color: var(--ink-2);
+  font-size: 17px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.storyClose:hover {
+  background: var(--wash);
+  color: var(--ink);
+}
+
 /* A comparison: the left period's map over the main one, cut off at the line (CompareDivider). */
 .compareLeft {
   position: absolute;
@@ -281,6 +667,7 @@
 
 .compareLine {
   position: absolute;
+  z-index: 3;
   top: 0;
   bottom: 0;
   width: 0;
@@ -308,17 +695,19 @@
   touch-action: none;
 }
 
-/* Each period's name beside the line, under the controls. */
+/* Each period's name beside the line, clear of both the floating controls and the Türkiye HUD. */
 .compareLabel {
   position: absolute;
-  top: 60px;
+  top: 116px;
   left: 8px;
-  padding: 2px 8px;
+  padding: 3px 9px;
   border: 1px solid var(--border);
-  border-radius: 6px;
+  border-radius: 7px;
   background: var(--surface);
+  box-shadow: var(--shadow-sm);
   font-size: 13px;
   font-weight: 600;
+  font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
 
@@ -327,16 +716,17 @@
   right: 8px;
 }
 
-/* The period and what the colours mean, in one row at the map's bottom left. */
+/* The period, colour legend and compare toggle, in one floating dock at the map's bottom left. */
 .dock {
   position: absolute;
-  left: 10px;
-  bottom: 10px;
+  z-index: 3;
+  left: 12px;
+  bottom: 12px;
   display: flex;
   align-items: center;
-  gap: 14px;
-  max-width: calc(100% - 20px);
-  padding: 8px 12px 8px 8px;
+  gap: 12px;
+  max-width: calc(100% - 24px);
+  padding: 8px 10px 8px 10px;
   border: 1px solid var(--border);
   border-radius: 14px;
   background: var(--surface);
@@ -354,7 +744,7 @@
 .timeline {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 10px;
   min-width: 0;
 }
 
@@ -363,48 +753,67 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 36px;
-  height: 36px;
+  width: 34px;
+  height: 34px;
   border: 0;
   border-radius: 50%;
   background: var(--accent);
   color: var(--page);
   cursor: pointer;
+  transition: transform 0.14s, opacity 0.14s;
+}
+
+.play:hover {
+  transform: scale(1.06);
 }
 
 /* The periods as points on a line. Up to the period picked the line and its points are blue, after it
    grey; the point picked is larger, with a halo. Each point sits at --at (0-1) along the line. */
 .track {
-  --pad: 20px;
+  --pad: 18px;
   position: relative;
-  flex: 0 1 360px;
-  width: 360px;
+  flex: 0 1 320px;
+  width: 320px;
   min-width: 0;
   height: 46px;
   touch-action: none;
   cursor: pointer;
 }
 
-/* Turns the comparison on and off, at the end of the dock. */
+/* Turns the comparison on and off, clearly labelled at the end of the dock. */
 .compareToggle {
   flex: none;
-  display: flex;
+  display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 36px;
-  height: 36px;
-  padding: 0;
+  gap: 6px;
+  height: 34px;
+  padding: 0 11px;
   border: 1px solid var(--border);
   border-radius: 10px;
-  background: transparent;
+  background: var(--wash);
   color: var(--ink);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
   cursor: pointer;
+  transition: background-color 0.14s, border-color 0.14s, color 0.14s;
+}
+
+.compareToggle:hover {
+  background: var(--wash-hover);
+  border-color: var(--border-strong);
 }
 
 .compareToggle[aria-pressed="true"] {
   border-color: var(--accent);
   background: var(--accent);
   color: var(--page);
+}
+
+.compareToggleLabel {
+  line-height: 1;
 }
 
 .trackLine,
@@ -431,7 +840,7 @@
   position: absolute;
   top: 0;
   left: calc(var(--pad) + (100% - 2 * var(--pad)) * var(--at));
-  width: 44px;
+  width: 42px;
   height: 46px;
   padding: 0;
   border: 0;
@@ -502,8 +911,8 @@
 
 .tick[data-state="on"] .tickLabel,
 .tick[data-state="ring"] .tickLabel {
-  font-size: 12px;
-  font-weight: 700;
+  font-size: 11px;
+  font-weight: 600;
 }
 
 /* Comparing: the left map's handle is a ring, the right map's a filled point, each named above. */
@@ -537,8 +946,21 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .tickDot {
+  .tickDot,
+  .play,
+  .shareBtn,
+  .segmented button,
+  .exploreBtn,
+  .exploreItem,
+  .compareToggle,
+  .hud,
+  .hudToggle,
+  .storyNext {
     transition: none;
+  }
+
+  .liveDot {
+    animation: none;
   }
 }
 
@@ -583,7 +1005,7 @@
   display: flex;
   flex-direction: column;
   gap: 3px;
-  width: 180px;
+  width: 170px;
 }
 
 .legendTitle {
@@ -646,8 +1068,8 @@
 
 .legendInfo {
   flex: none;
-  width: 26px;
-  height: 26px;
+  width: 24px;
+  height: 24px;
   padding: 0;
   border: 1px solid var(--border);
   border-radius: 50%;
@@ -666,13 +1088,13 @@
 
 .legendPopover {
   position: absolute;
-  z-index: 2;
+  z-index: 6;
   right: -12px;
   bottom: calc(100% + 16px);
   width: 270px;
   padding: 10px 12px;
   border: 1px solid var(--border);
-  border-radius: 10px;
+  border-radius: 11px;
   background: var(--surface);
   box-shadow: var(--shadow);
   font-size: 12px;
@@ -719,7 +1141,7 @@
 
 .mapLoading {
   position: absolute;
-  z-index: 1;
+  z-index: 2;
   top: 50%;
   left: 50%;
   transform: translate(-50%, -50%);
@@ -736,17 +1158,17 @@
   pointer-events: none;
 }
 
-/* Over the map when its basemap could not be loaded (MapView's FALLBACKS), under its controls. */
+/* Over the map when its basemap could not be loaded (MapView's FALLBACKS), under the HUD. */
 .basemapNotice {
   position: absolute;
-  z-index: 1;
-  top: 60px;
-  left: 10px;
+  z-index: 2;
+  top: 116px;
+  left: 12px;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: 6px 12px;
-  max-width: calc(100% - 70px);
+  max-width: calc(100% - 76px);
   padding: 8px 11px;
   border: 1px solid var(--border);
   border-radius: 10px;
@@ -788,11 +1210,11 @@
 
 .tooltip {
   position: absolute;
-  z-index: 2;
-  width: 224px;
-  padding: 9px 11px;
+  z-index: 5;
+  width: 228px;
+  padding: 10px 12px;
   border: 1px solid var(--border);
-  border-radius: 10px;
+  border-radius: 11px;
   background: var(--surface);
   box-shadow: var(--shadow);
   font-size: 13px;
@@ -807,8 +1229,9 @@
 .tooltipValue {
   margin: 4px 0 6px;
   font-size: 18px;
-  font-weight: 600;
+  font-weight: 700;
   font-variant-numeric: tabular-nums;
+  letter-spacing: -0.02em;
 }
 
 .tooltip dl {
@@ -830,20 +1253,25 @@
   font-variant-numeric: tabular-nums;
 }
 
-@media (max-width: 640px) {
-  .subtitle {
+@media (max-width: 900px) {
+  .hudMeta,
+  .hudToggle {
     display: none;
   }
 
-  /* Title and links on one row, the search on its own row below. */
-  .header {
-    flex-wrap: wrap;
-    padding-bottom: 8px;
+  .hud {
+    padding-right: 12px;
+  }
+}
+
+@media (max-width: 640px) {
+  .shareLabel {
+    display: none;
   }
 
-  .search {
-    order: 3;
-    flex-basis: 100%;
+  .shareBtn {
+    width: 32px;
+    padding: 0;
   }
 
   .controls {
@@ -857,25 +1285,98 @@
     flex-basis: 100%;
   }
 
-  /* Over the map the controls become a bar along its top edge, wrapping as they need. */
+  /* Over the map the controls become a compact 2-row bar along its top edge. */
   .mapControls {
     top: 0;
     left: 0;
     right: 0;
     flex-wrap: wrap;
     justify-content: flex-start;
-    padding: 8px 12px;
+    gap: 5px;
+    padding: 6px 10px;
     background: var(--surface);
     border-bottom: 1px solid var(--border);
   }
 
   .mapControls .segmented {
+    gap: 1px;
+    padding: 2px;
+    border-radius: 9px;
+    background: var(--wash);
     box-shadow: none;
   }
 
-  /* All three groups wrap in one run: the metrics, then the view and map-or-table side by side. */
+  .exploreBtn {
+    height: 29px;
+    padding: 0 8px;
+    gap: 4px;
+    border-radius: 9px;
+    background: var(--wash);
+    box-shadow: none;
+    font-size: 12px;
+  }
+
+  .exploreChevron {
+    display: none;
+  }
+
+  .exploreMenu {
+    left: auto;
+    right: 0;
+    width: min(320px, calc(100vw - 20px));
+  }
+
+  /* Two rows on phones: metrics on row 1; view, map-or-table and Keşfet together on row 2. */
   .mapControlsMain {
     display: contents;
+  }
+
+  .mapControlsMain > .field:first-of-type {
+    order: 1;
+    flex-basis: 100%;
+  }
+
+  .mapControlsMain > .field:first-of-type .segmented button {
+    flex: 1;
+    text-align: center;
+  }
+
+  .mapControlsMain > .field:nth-of-type(2) {
+    order: 2;
+  }
+
+  .mapControls > .field {
+    order: 3;
+  }
+
+  .exploreWrap {
+    order: 4;
+    margin-left: auto;
+  }
+
+  .segmented button {
+    padding: 4px 6.5px;
+    font-size: 12px;
+  }
+
+  .hud {
+    top: 84px;
+    left: 8px;
+    max-width: calc(100% - 56px);
+    padding: 5px 10px;
+  }
+
+  .hudValue {
+    font-size: 14.5px;
+  }
+
+  .storyBanner {
+    left: 8px;
+    right: 8px;
+    bottom: 120px;
+    max-width: none;
+    flex-wrap: wrap;
+    gap: 8px;
   }
 
   .longYear {
@@ -886,10 +1387,16 @@
     display: inline;
   }
 
-  /* The play button and the line on one row, the colours on the next. */
+  /* The play button and the line on one row, the colours and compare button on the next. */
   .dock {
     flex-wrap: wrap;
-    gap: 6px 12px;
+    gap: 6px 10px;
+    left: 8px;
+    bottom: 8px;
+    width: auto;
+    right: 44px;
+    max-width: none;
+    padding: 7px 9px;
   }
 
   .dockDivider {
@@ -906,22 +1413,32 @@
   }
 
   .compareLabel {
-    top: 110px;
+    top: 142px;
   }
 
   .tick {
-    width: 36px;
+    width: 34px;
+  }
+
+  .tickLabel {
+    font-size: 10px;
   }
 
   /* The colours and, comparing or not, the comparison switch beside them. */
   .legend {
-    flex: 1 1 200px;
-    padding-left: 4px;
+    flex: 1 1 140px;
+    padding-left: 2px;
   }
 
   .legendScale {
     flex: 1;
     width: auto;
+  }
+
+  .compareToggle {
+    height: 30px;
+    padding: 0 9px;
+    font-size: 12px;
   }
 
   .legendPopover {
@@ -934,25 +1451,14 @@
     display: none;
   }
 
-  .segmented button {
-    padding: 4px 9px;
-  }
-
-  /* Clear of the attribution's ⓘ at the bottom right. */
-  .dock {
-    left: 8px;
-    bottom: 8px;
-    width: auto;
-    right: 44px;
-    max-width: none;
-  }
-
-  .dock.besidePanel {
+  .dock.besidePanel,
+  .storyBanner.besidePanel {
     display: none;
   }
 
   .basemapNotice {
-    top: 108px;
-    max-width: calc(100% - 20px);
+    top: 142px;
+    left: 8px;
+    max-width: calc(100% - 16px);
   }
 }

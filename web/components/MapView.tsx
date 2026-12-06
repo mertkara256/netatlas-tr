@@ -38,8 +38,8 @@ const plainStyle = (name: string, color: string): StyleSpecification => ({
   layers: [{ id: "background", type: "background", paint: { "background-color": color } }],
 });
 const FALLBACKS: Record<Theme, StyleSpecification> = {
-  light: plainStyle("yedek-light", "#f9f9f7"),
-  dark: plainStyle("yedek-dark", "#0d0d0d"),
+  light: plainStyle("yedek-light", "#f7f7f4"),
+  dark: plainStyle("yedek-dark", "#0b0c0e"),
 };
 // Images the dark basemap asks for but its sprite lacks: a dot beside city names below zoom 9 (the
 // sprite has it as "circle_11") and the fill of woods from zoom 10. Neither was ever drawn.
@@ -326,11 +326,11 @@ export default function MapView({ period, metric, view, theme, areas, selection,
     if (secondary) return;
 
     // MapLibre opens the compact attribution (about 640 px) on load; where it and the period and
-    // legend box (about 680 px, Atlas.module.css .dock) do not fit side by side, it would run over
+    // legend box (about 760 px, Atlas.module.css .dock) do not fit side by side, it would run over
     // the box. The ⓘ button still opens it.
     const container = map.getContainer();
     const collapseAttribution = () => setTimeout(() => {
-      if (container.clientWidth < 1340) {
+      if (container.clientWidth < 1440) {
         container.querySelector(".maplibregl-ctrl-attrib")?.classList.remove("maplibregl-compact-show");
       }
     }, 0);
@@ -709,6 +709,12 @@ export default function MapView({ period, metric, view, theme, areas, selection,
         {/* The area the panel's "nearest 1 km" figure pools. */}
         {loaded?.style === style && nearbyCircle && (
           <Source key={`nearby-${style}`} id="nearby" type="geojson" data={nearbyCircle}>
+            <Layer
+              id="nearby-fill"
+              type="fill"
+              paint={{ "fill-color": theme === "dark" ? "#5497e7" : "#256cc0", "fill-opacity": 0.1 }}
+              beforeId={before}
+            />
             <Layer id="nearby-line" type="line" paint={{ "line-color": lines.hover, "line-width": 2 }} beforeId={before} />
           </Source>
         )}

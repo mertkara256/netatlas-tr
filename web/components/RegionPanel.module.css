@@ -156,7 +156,9 @@
 
 .statValue {
   font-size: 18px;
-  font-weight: 600;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.02em;
 }
 
 .statNote {

@@ -46,6 +46,8 @@ export default function Controls(props: {
   display: Display;
   onDisplay: (display: Display) => void;
   floating: boolean;
+  /** Extra floating control placed beside the view group (e.g. the Keşfet stories menu). */
+  extra?: ReactNode;
   children?: ReactNode;
 }) {
   const groups = (
@@ -57,6 +59,7 @@ export default function Controls(props: {
         onChange={props.onMetric}
       />
       <Segmented label="Görünüm" options={VIEWS} value={props.view} onChange={props.onView} />
+      {props.extra}
     </>
   );
   const display = <Segmented label="Gösterim" options={DISPLAYS} value={props.display} onChange={props.onDisplay} />;
