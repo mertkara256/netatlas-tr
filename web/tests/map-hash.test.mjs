@@ -92,3 +92,11 @@ test("a period is accepted only from the periods on offer", () => {
   assert.deepEqual(parseMapHash("#d=2019", ["2020", "guncel"]), {});
   assert.deepEqual(parseMapHash("#d=guncel", ["2020", "guncel"]), { period: "guncel" });
 });
+
+test("an optional comparison period survives the hash round trip and drops unknown periods", () => {
+  const state = { period: "guncel", compare: "2019", metric: "indirme", view: "kareler" };
+  const hash = formatMapHash(state);
+  assert.equal(hash, "#d=guncel&k=2019&m=indirme&g=kareler");
+  assert.deepEqual(parseMapHash(hash, PERIODS), state);
+  assert.deepEqual(parseMapHash("#d=guncel&k=2018", PERIODS), { period: "guncel" });
+});

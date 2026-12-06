@@ -2,14 +2,16 @@ import type { AreaKind, View } from "./data";
 import { METRICS, type MetricId } from "./metrics";
 
 // The map's address keeps what is on screen after its "#", so a view can be shared: the map's
-// position first, then the period, the measure, the view and the area whose panel is open, as in
-// "#12/40.988/29.028&d=guncel&m=indirme&g=kareler&s=ilceler:TUR034013". A hash, not a query: the site
-// is static files. Comparison, the dividing line, the table and the clicked cell are not kept.
+// position first, then the period, optional compared period, measure, view and open area, as in
+// "#12/40.988/29.028&d=guncel&k=2019&m=indirme&g=kareler&s=ilceler:TUR034013". A hash, not a query:
+// the site is static files. The dividing line position, the table and the clicked cell are not kept.
 
 export type Camera = { zoom: number; lat: number; lon: number };
 export type MapHash = {
   camera?: Camera;
   period?: string;
+  /** The left-hand period when comparing two periods; must precede `period` in the offered list. */
+  compare?: string;
   metric?: MetricId;
   view?: View;
   selection?: { kind: AreaKind; code: string };
@@ -26,7 +28,7 @@ export const PLACED: MoveMark = { placed: true };
 export const SHIFTED: MoveMark = { shifted: true };
 export const LOCATED: MoveMark = { located: true };
 
-const KEYS = { period: "d", metric: "m", view: "g", selection: "s" } as const;
+const KEYS = { period: "d", compare: "k", metric: "m", view: "g", selection: "s" } as const;
 const METRIC_IDS = METRICS.map((m) => m.id);
 const VIEWS: View[] = ["kareler", "ilceler", "iller"];
 const KINDS: AreaKind[] = ["iller", "ilceler"];
@@ -55,6 +57,7 @@ export function parseMapHash(hash: string, periods: string[]): MapHash {
     const key = part.slice(0, at);
     const value = part.slice(at + 1);
     if (key === KEYS.period && periods.includes(value)) state.period = value;
+    else if (key === KEYS.compare && periods.includes(value)) state.compare = value;
     else if (key === KEYS.metric && (METRIC_IDS as string[]).includes(value)) state.metric = value as MetricId;
     else if (key === KEYS.view && (VIEWS as string[]).includes(value)) state.view = value as View;
     else if (key === KEYS.selection) {
@@ -80,6 +83,7 @@ export function formatMapHash(state: MapHash): string {
     parts.push(`${round(camera.zoom, 2)}/${round(camera.lat, digits)}/${round(camera.lon, digits)}`);
   }
   if (state.period) parts.push(`${KEYS.period}=${state.period}`);
+  if (state.compare) parts.push(`${KEYS.compare}=${state.compare}`);
   if (state.metric) parts.push(`${KEYS.metric}=${state.metric}`);
   if (state.view) parts.push(`${KEYS.view}=${state.view}`);
   if (state.selection) parts.push(`${KEYS.selection}=${state.selection.kind}:${state.selection.code}`);
