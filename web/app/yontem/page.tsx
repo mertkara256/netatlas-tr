@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import SiteHeader from "@/components/SiteHeader";
 import { FIBER_TARGET, fiberPer100 } from "@/lib/btk";
 import { BASE_PATH, CELL_SIZE, NATIONAL, REPO_URL, SITE_ORIGIN } from "@/lib/data";
 import { formatNumber, formatValue, inYear, percentOf } from "@/lib/format";
@@ -124,17 +125,15 @@ export default async function MethodPage() {
   const ruralMedian = compared.length % 2 ? compared[Math.floor(middle)] : (compared[middle - 1] + compared[middle]) / 2;
 
   return (
-    <main className={styles.page}>
-      <script
-        type="application/ld+json"
-        // "<" escaped so no value can close the script element.
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(datasetMarkup(ilk, son)).replace(/</g, "\\u003c") }}
-      />
-      <nav className={styles.nav} aria-label="Gezinme">
-        <Link href="/">← Harita</Link>
-        <Link href="/il/">Tüm iller</Link>
-      </nav>
-      <h1>Yöntem ve kaynaklar</h1>
+    <>
+      <SiteHeader active="yontem" />
+      <main className={styles.page}>
+        <script
+          type="application/ld+json"
+          // "<" escaped so no value can close the script element.
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(datasetMarkup(ilk, son)).replace(/</g, "\\u003c") }}
+        />
+        <h1>Yöntem ve kaynaklar</h1>
       <p className={styles.lead}>
         NetAtlas TR, Türkiye&apos;de sabit internet bağlantılarında ölçülen hızları Ookla&apos;nın açık Speedtest
         verisinden, erişimi BTK&apos;nın il istatistiklerinden gösterir. Bu sayfa değerlerin nasıl hesaplandığını,
@@ -708,6 +707,7 @@ export default async function MethodPage() {
         </ul>
         <p className={styles.footnote}>NetAtlas TR; Ookla, BTK, TÜİK, OECD ya da OCHA ile bağlantılı değildir.</p>
       </section>
-    </main>
+      </main>
+    </>
   );
 }

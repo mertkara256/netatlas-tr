@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { SITE_ORIGIN } from "@/lib/data";
+import { THEME_COLORS, THEME_INIT_SCRIPT } from "@/lib/theme";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -10,17 +11,20 @@ export const metadata: Metadata = {
   openGraph: { siteName: "NetAtlas TR", locale: "tr_TR", type: "website" },
 };
 
-// Phone browsers colour their bar like the map page's header (--surface in globals.css).
+// Phone browsers colour their bar like the site's header (--surface in globals.css).
 export const viewport: Viewport = {
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#fcfcfb" },
-    { media: "(prefers-color-scheme: dark)", color: "#1a1a19" },
+    { media: "(prefers-color-scheme: light)", color: THEME_COLORS.light },
+    { media: "(prefers-color-scheme: dark)", color: THEME_COLORS.dark },
   ],
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="tr">
+    <html lang="tr" suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
+      </head>
       <body>{children}</body>
     </html>
   );

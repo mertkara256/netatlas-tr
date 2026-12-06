@@ -24,8 +24,8 @@ const STYLE: StyleSpecification = { version: 8, sources: {}, layers: [] };
 // Province edges in the page's colour (--page), so neighbours of one colour stay apart; the province
 // under the pointer outlined in ink.
 const EDGES: Record<Theme, { gap: string; hover: string }> = {
-  light: { gap: "#f9f9f7", hover: "#0b0b0b" },
-  dark: { gap: "#0d0d0d", hover: "#f0efec" },
+  light: { gap: "#f7f7f4", hover: "#0b0b0b" },
+  dark: { gap: "#0b0c0e", hover: "#f0efec" },
 };
 const percent = (v: number) => `%${formatNumber(v * 100)}`;
 

@@ -280,11 +280,72 @@ test("static pages, JSON-LD Dataset markup, CSV downloads, and mobile layout", a
   }
 
   await page.setViewportSize({ width: 375, height: 812 });
-  for (const route of ["./", "il/istanbul/", "yontem/"]) {
+  for (const route of ["./", "il/", "il/istanbul/", "fiber/", "yontem/"]) {
     await page.goto(route);
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth);
     expect(overflow, `horizontal overflow on ${route}`).toBe(false);
   }
+
+  expect(errors).toEqual([]);
+});
+
+test("national HUD, theme switcher, Explore stories, compare hash, and share button work cleanly", async ({ page }) => {
+  await stubOpenFreeMap(page);
+  const errors = watchErrors(page);
+
+  await page.goto("./");
+
+  // National KPI HUD shows Türkiye's headline download figure with natural Turkish counts.
+  const hud = page.getByRole("region", { name: "Türkiye özeti" });
+  await expect(hud).toBeVisible();
+  await expect(hud).toContainText("Güncel");
+  await expect(hud).toContainText("Mbps");
+  await expect(hud).toContainText("milyon test");
+  await expect(hud).toContainText("bin kare");
+
+  // 1-click theme switcher flips between light and dark, updates mobile theme-color, and persists across navigation.
+  const toDark = page.getByRole("button", { name: "Koyu temaya geç" });
+  await toDark.click();
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
+  await expect(page.getByRole("button", { name: "Açık temaya geç" })).toBeVisible();
+  const darkMetaColors = await page.locator('meta[name="theme-color"]').evaluateAll((els) => els.map((e) => e.getAttribute("content")));
+  expect(darkMetaColors.every((c) => c === "#15171a")).toBe(true);
+
+  await page.getByRole("navigation", { name: "Sayfalar" }).getByRole("link", { name: "Fiber" }).click();
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
+  await page.getByRole("navigation", { name: "Sayfalar" }).getByRole("link", { name: "Harita" }).click();
+
+  // Guided Explore menu opens the comparison story, updates the URL hash with k=, and shows the story banner.
+  await page.getByRole("button", { name: "Keşfet" }).click();
+  const explore = page.getByRole("region", { name: "Öne çıkan görünümler" });
+  await expect(explore).toBeVisible();
+  await explore.getByRole("button", { name: /2019 → Güncel/ }).click();
+
+  await expect(page.getByRole("slider", { name: "Karşılaştırma çizgisi" })).toBeVisible();
+  await expect.poll(() => page.evaluate(() => window.location.hash)).toContain("k=2019");
+  await expect(page.getByRole("button", { name: "Sonraki →" })).toBeVisible();
+
+  // Stepping to the next story opens Kadıköy and preserves deep-linkable hash.
+  await page.getByRole("button", { name: "Sonraki →" }).click();
+  const panel = page.getByRole("complementary", { name: "Bölge bilgileri" });
+  await expect(panel.getByRole("heading", { level: 2, name: "Kadıköy" })).toBeVisible();
+
+  // Deep-linking with k= restores comparison mode directly.
+  await page.goto("./#d=guncel&k=2019&m=indirme&g=kareler");
+  await expect(page.getByRole("slider", { name: "Karşılaştırma çizgisi" })).toBeVisible();
+
+  // Share button copies the live address and gives confirmation feedback.
+  await page.evaluate(() => {
+    let copied = "";
+    Object.defineProperty(navigator, "clipboard", {
+      configurable: true,
+      value: { writeText: async (text: string) => { copied = text; (window as unknown as { __copied: string }).__copied = copied; } },
+    });
+  });
+  await page.getByRole("button", { name: "Bu görünümü paylaş" }).click();
+  await expect(page.getByRole("button", { name: "Görünüm bağlantısı kopyalandı" })).toBeVisible();
+  const copiedUrl = await page.evaluate(() => (window as unknown as { __copied?: string }).__copied ?? "");
+  expect(copiedUrl).toContain("k=2019");
 
   expect(errors).toEqual([]);
 });

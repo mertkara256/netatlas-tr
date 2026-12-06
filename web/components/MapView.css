@@ -7,44 +7,81 @@
   outline-offset: -2px;
 }
 
-/* MapLibre draws its zoom buttons and sources strip white; in the dark theme they take the page's
-   colours. Its focus ring (a blue glow on the buttons) is left as it is. */
+.maplibregl-ctrl-group {
+  border-radius: 10px;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow-sm);
+}
+
+/* MapLibre draws its zoom buttons and sources strip white; in the dark theme (via OS or manual
+   toggle) they take the page's colours. */
 @media (prefers-color-scheme: dark) {
-  .maplibregl-ctrl-group,
-  .maplibregl-ctrl.maplibregl-ctrl-attrib,
-  .maplibregl-ctrl-attrib.maplibregl-compact {
+  :root:not([data-theme="light"]) .maplibregl-ctrl-group,
+  :root:not([data-theme="light"]) .maplibregl-ctrl.maplibregl-ctrl-attrib,
+  :root:not([data-theme="light"]) .maplibregl-ctrl-attrib.maplibregl-compact {
     background-color: var(--surface);
     color: var(--ink);
   }
 
-  .maplibregl-ctrl-group:not(:empty) {
-    box-shadow: 0 0 0 2px var(--border);
+  :root:not([data-theme="light"]) .maplibregl-ctrl-group:not(:empty) {
+    box-shadow: var(--shadow-sm);
   }
 
-  .maplibregl-ctrl-group button + button {
+  :root:not([data-theme="light"]) .maplibregl-ctrl-group button + button {
     border-top-color: var(--border);
   }
 
-  .maplibregl-ctrl button:not(:disabled):hover,
-  .maplibregl-ctrl-attrib.maplibregl-compact-show .maplibregl-ctrl-attrib-button {
+  :root:not([data-theme="light"]) .maplibregl-ctrl button:not(:disabled):hover,
+  :root:not([data-theme="light"]) .maplibregl-ctrl-attrib.maplibregl-compact-show .maplibregl-ctrl-attrib-button {
     background-color: var(--wash);
   }
 
-  /* The icons are dark grey drawings; turned light. The icon sits inside the button, so the
-     button's focus ring keeps its colour. */
-  .maplibregl-ctrl button .maplibregl-ctrl-icon {
+  :root:not([data-theme="light"]) .maplibregl-ctrl button .maplibregl-ctrl-icon {
     filter: invert(1);
   }
 
-  /* The ⓘ is the button's own background, so it is drawn again in --ink rather than inverted. */
-  .maplibregl-ctrl-attrib-button {
+  :root:not([data-theme="light"]) .maplibregl-ctrl-attrib-button {
     background-color: transparent;
     background-image: url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' fill-rule='evenodd' viewBox='0 0 20 20' fill='%23f0efec'%3E %3Cpath d='M4 10a6 6 0 1 0 12 0 6 6 0 1 0-12 0m5-3a1 1 0 1 0 2 0 1 1 0 1 0-2 0m0 3a1 1 0 1 1 2 0v3a1 1 0 1 1-2 0'/%3E %3C/svg%3E");
   }
 
-  .maplibregl-ctrl-attrib a {
+  :root:not([data-theme="light"]) .maplibregl-ctrl-attrib a {
     color: var(--ink-2);
   }
+}
+
+:root[data-theme="dark"] .maplibregl-ctrl-group,
+:root[data-theme="dark"] .maplibregl-ctrl.maplibregl-ctrl-attrib,
+:root[data-theme="dark"] .maplibregl-ctrl-attrib.maplibregl-compact {
+  background-color: var(--surface);
+  color: var(--ink);
+}
+
+:root[data-theme="dark"] .maplibregl-ctrl-group:not(:empty) {
+  box-shadow: var(--shadow-sm);
+}
+
+:root[data-theme="dark"] .maplibregl-ctrl-group button + button {
+  border-top-color: var(--border);
+}
+
+:root[data-theme="dark"] .maplibregl-ctrl button:not(:disabled):hover,
+:root[data-theme="dark"] .maplibregl-ctrl-attrib.maplibregl-compact-show .maplibregl-ctrl-attrib-button {
+  background-color: var(--wash);
+}
+
+:root[data-theme="dark"] .maplibregl-ctrl button .maplibregl-ctrl-icon {
+  filter: invert(1);
+}
+
+:root[data-theme="dark"] .maplibregl-ctrl-attrib-button {
+  background-color: transparent;
+  background-image: url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' fill-rule='evenodd' viewBox='0 0 20 20' fill='%23f0efec'%3E %3Cpath d='M4 10a6 6 0 1 0 12 0 6 6 0 1 0-12 0m5-3a1 1 0 1 0 2 0 1 1 0 1 0-2 0m0 3a1 1 0 1 1 2 0v3a1 1 0 1 1-2 0'/%3E %3C/svg%3E");
+}
+
+:root[data-theme="dark"] .maplibregl-ctrl-attrib a {
+  color: var(--ink-2);
 }
 
 /* The "Konumum" button (LocateControl) under the zoom buttons, drawn in MapLibre's icon grey, and its
@@ -83,9 +120,9 @@
   max-width: 220px;
   margin: 0;
   padding: 5px 9px;
-  border-radius: 4px;
+  border-radius: 6px;
   background: var(--surface);
-  box-shadow: 0 0 0 2px rgba(0, 0, 0, 0.1);
+  box-shadow: 0 0 0 1px var(--border), var(--shadow-sm);
   color: var(--ink);
   font-size: 13px;
   line-height: 1.4;
@@ -97,23 +134,23 @@
 }
 
 @media (prefers-color-scheme: dark) {
-  .maplibregl-ctrl-group .locate-button {
+  :root:not([data-theme="light"]) .maplibregl-ctrl-group .locate-button {
     color: var(--ink);
   }
+}
 
-  .locate-note {
-    box-shadow: 0 0 0 2px var(--border);
-  }
+:root[data-theme="dark"] .maplibregl-ctrl-group .locate-button {
+  color: var(--ink);
 }
 
 /* The zoom buttons sit under the map-or-table switch at the top right (Atlas.module.css,
    .mapControls); on phones, under the controls' bar. */
 .maplibregl-ctrl-top-right {
-  top: 50px;
+  top: 52px;
 }
 
 @media (max-width: 640px) {
   .maplibregl-ctrl-top-right {
-    top: 108px;
+    top: 84px;
   }
 }
