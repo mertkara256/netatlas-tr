@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import RegionDetails from "@/components/RegionDetails";
+import SiteHeader from "@/components/SiteHeader";
 import { NATIONAL, periodText } from "@/lib/data";
 import { formatNumber, formatValue } from "@/lib/format";
 import { formatMapHash } from "@/lib/mapHash";
@@ -105,13 +106,13 @@ export default async function ProvincePage({ params }: PageProps<"/il/[slug]">) 
   };
 
   return (
-    <main className={styles.page}>
-      <nav className={styles.nav} aria-label="Gezinme">
-        <Link href="/">← Harita</Link>
-        <Link href="/il/">Tüm iller</Link>
-        <Link href="/yontem/">Yöntem</Link>
-      </nav>
-      <h1>{province.ad}</h1>
+    <>
+      <SiteHeader active="iller" />
+      <main className={styles.page}>
+        <nav className={styles.breadcrumb} aria-label="Konum">
+          <Link href="/il/">← Tüm iller</Link>
+        </nav>
+        <h1>{province.ad}</h1>
       <p className={styles.lead}>
         Speedtest ile ölçülen ortalama sabit internet indirme hızı {formatValue(DOWNLOAD, v.indirme_mbps)};{" "}
         {same ? "Türkiye ortalamasıyla" : gap === 0 ? "Türkiye ortalamasına" : "Türkiye ortalamasından"}{" "}
@@ -172,6 +173,7 @@ export default async function ProvincePage({ params }: PageProps<"/il/[slug]">) 
         Değerler, ilçedeki Speedtest ölçümlerinin cihaz ağırlıklı ortalamasıdır; {LOW_TESTS}&apos;dan az testli değerler
         belirsizdir, {HIGH_TESTS}&apos;den az testli değerler orta güvenilirliktedir.
       </p>
-    </main>
+      </main>
+    </>
   );
 }

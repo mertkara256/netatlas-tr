@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import SiteHeader from "@/components/SiteHeader";
 import { fiberLead } from "@/lib/btk";
 import { NATIONAL, periodText } from "@/lib/data";
 import { formatNumber, formatValue, inYear } from "@/lib/format";
@@ -38,12 +39,10 @@ export default async function ProvincesPage() {
   ];
 
   return (
-    <main className={styles.page}>
-      <nav className={styles.nav} aria-label="Gezinme">
-        <Link href="/">← Harita</Link>
-        <Link href="/yontem/">Yöntem</Link>
-      </nav>
-      <h1>İller</h1>
+    <>
+      <SiteHeader active="iller" />
+      <main className={styles.page}>
+        <h1>İller</h1>
       <p className={styles.lead}>
         81 ilde ölçülen ortalama sabit internet hızı ve BTK erişim verisi. Ayrıntı ve ilçeler için ile tıkla.
       </p>
@@ -81,6 +80,7 @@ export default async function ProvincesPage() {
         Fiber öne geçti: o yıldan beri fiber abonelikleri telefon hattı (ADSL/VDSL) aboneliklerinden fazla; BTK verisi{" "}
         {inYear(data.btk_yillari[0])} başlıyor. <Link href="/fiber/">Fiber haritası</Link>.
       </p>
-    </main>
+      </main>
+    </>
   );
 }

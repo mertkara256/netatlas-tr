@@ -3,6 +3,7 @@ import Link from "next/link";
 import { FiberTargetChart, OecdFiberBars } from "@/components/FiberComparison";
 import FiberView, { type FiberProvince } from "@/components/FiberView";
 import fiberStyles from "@/components/Fiber.module.css";
+import SiteHeader from "@/components/SiteHeader";
 import { FIBER_TARGET, fiberLead, fiberPer100 } from "@/lib/btk";
 import { NATIONAL } from "@/lib/data";
 import { countOf, formatNumber, inYear, percentOf } from "@/lib/format";
@@ -84,13 +85,10 @@ export default async function FiberPage() {
   const per100Median = median(oecd.map((r) => r.abone_100));
 
   return (
-    <main className={styles.page}>
-      <nav className={styles.nav} aria-label="Gezinme">
-        <Link href="/">← Harita</Link>
-        <Link href="/il/">İller</Link>
-        <Link href="/yontem/">Yöntem</Link>
-      </nav>
-      <h1>Fiber, telefon hattını nerede geçti?</h1>
+    <>
+      <SiteHeader active="fiber" />
+      <main className={styles.page}>
+        <h1>Fiber, telefon hattını nerede geçti?</h1>
       <p className={styles.lead}>
         {lead
           ? `Türkiye genelinde fiber abonelikleri telefon hattı (ADSL/VDSL) aboneliklerini ${inYear(lead.since)} geçti`
@@ -168,6 +166,7 @@ export default async function FiberPage() {
           <Link href="/yontem/#hesaplama">Yöntem</Link>).
         </p>
       </section>
-    </main>
+      </main>
+    </>
   );
 }

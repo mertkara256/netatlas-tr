@@ -1,32 +1,70 @@
 :root {
   color-scheme: light;
-  --page: #f9f9f7;
+  --page: #f7f7f4;
   --surface: #fcfcfb;
+  --surface-elevated: #ffffff;
   --ink: #0b0b0b;
-  --ink-2: #52514e;
-  --muted: #6f6e69;
+  --ink-2: #4f4e4a;
+  --muted: #6d6c67;
   --border: rgba(11, 11, 11, 0.1);
-  --wash: rgba(11, 11, 11, 0.04);
+  --border-strong: rgba(11, 11, 11, 0.16);
+  --wash: rgba(11, 11, 11, 0.045);
+  --wash-hover: rgba(11, 11, 11, 0.08);
   /* Link text: 5.1:1 on --surface, 5.0:1 on --page (WCAG AA asks 4.5:1). */
   --accent: #256cc0;
-  --shadow: 0 8px 24px rgba(11, 11, 11, 0.1);
+  --accent-soft: rgba(37, 108, 192, 0.11);
+  --accent-border: rgba(37, 108, 192, 0.28);
+  --positive: #0f7655;
+  --positive-soft: rgba(15, 118, 85, 0.11);
+  --shadow: 0 8px 28px rgba(11, 11, 11, 0.11), 0 1px 2px rgba(11, 11, 11, 0.06);
+  --shadow-sm: 0 1px 3px rgba(11, 11, 11, 0.1);
   --font: system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 }
 
 @media (prefers-color-scheme: dark) {
-  :root {
+  :root:not([data-theme="light"]) {
     color-scheme: dark;
-    --page: #0d0d0d;
-    --surface: #1a1a19;
+    --page: #0b0c0e;
+    --surface: #15171a;
+    --surface-elevated: #1c1f24;
     --ink: #f0efec;
-    --ink-2: #c3c2b7;
-    --muted: #9a9890;
-    --border: rgba(255, 255, 255, 0.1);
-    --wash: rgba(255, 255, 255, 0.05);
+    --ink-2: #c5c4bc;
+    --muted: #98978f;
+    --border: rgba(255, 255, 255, 0.11);
+    --border-strong: rgba(255, 255, 255, 0.18);
+    --wash: rgba(255, 255, 255, 0.055);
+    --wash-hover: rgba(255, 255, 255, 0.1);
     /* Link text: 5.1:1 on --wash over --surface, 5.8:1 on --surface, 6.4:1 on --page. */
     --accent: #5497e7;
-    --shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
+    --accent-soft: rgba(84, 151, 231, 0.16);
+    --accent-border: rgba(84, 151, 231, 0.34);
+    --positive: #3fd19d;
+    --positive-soft: rgba(63, 209, 157, 0.14);
+    --shadow: 0 10px 32px rgba(0, 0, 0, 0.55), 0 1px 2px rgba(0, 0, 0, 0.35);
+    --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.35);
   }
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --page: #0b0c0e;
+  --surface: #15171a;
+  --surface-elevated: #1c1f24;
+  --ink: #f0efec;
+  --ink-2: #c5c4bc;
+  --muted: #98978f;
+  --border: rgba(255, 255, 255, 0.11);
+  --border-strong: rgba(255, 255, 255, 0.18);
+  --wash: rgba(255, 255, 255, 0.055);
+  --wash-hover: rgba(255, 255, 255, 0.1);
+  --accent: #5497e7;
+  --accent-soft: rgba(84, 151, 231, 0.16);
+  --accent-border: rgba(84, 151, 231, 0.34);
+  --positive: #3fd19d;
+  --positive-soft: rgba(63, 209, 157, 0.14);
+  --shadow: 0 10px 32px rgba(0, 0, 0, 0.55), 0 1px 2px rgba(0, 0, 0, 0.35);
+  --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.35);
 }
 
 * {
@@ -42,5 +80,12 @@ body {
 body {
   background: var(--page);
   color: var(--ink);
-  font: 15px/1.45 var(--font);
+  font: 15px/1.48 var(--font);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+code {
+  font-family: var(--font-mono);
+  font-size: 0.9em;
 }
