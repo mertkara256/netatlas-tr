@@ -1,4 +1,4 @@
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test, type Locator, type Page } from "@playwright/test";
 
 const STUB_STYLE = JSON.stringify({
   version: 8,
@@ -250,7 +250,30 @@ test("static pages, JSON-LD Dataset markup, CSV downloads, and mobile layout", a
   await expect(page.getByRole("heading", { level: 1, name: "İller" })).toBeVisible();
   expect(await page.locator("tbody tr").count()).toBeGreaterThanOrEqual(82);
 
-  await page.getByRole("link", { name: "İstanbul" }).click();
+  // Fastest first until a header is clicked, then by that column; Türkiye's row stays on top.
+  const table = page.getByRole("table");
+  const column = async (n: number) => (await table.locator(`tbody tr:not(:first-child) > :nth-child(${n})`).allTextContents())
+    .map((text) => Number(text.replace(",", ".")));
+  const sorted = (values: number[], dir: number) => values.length === 81 && values.every((v, i) => !i || dir * (v - values[i - 1]) >= 0);
+  await expect(table.locator("tbody tr").first().locator("th")).toHaveText("Türkiye");
+  expect(sorted(await column(2), -1)).toBe(true);
+  // At 1280 px the whole table fits, so its box clips rather than scrolls; the attribute also shows React has
+  // hydrated the table, so the clicks below are heard.
+  await expect(page.locator("div[data-fits] > table")).toBeVisible();
+  const then = table.getByRole("columnheader", { name: "2019" });
+  await then.getByRole("button").click();
+  await expect(then).toHaveAttribute("aria-sort", "descending");
+  expect(sorted(await column(3), -1)).toBe(true);
+  await then.getByRole("button").click();
+  await expect(then).toHaveAttribute("aria-sort", "ascending");
+  expect(sorted(await column(3), 1)).toBe(true);
+  await expect(table.locator("tbody tr").first().locator("th")).toHaveText("Türkiye");
+
+  await page.getByRole("searchbox", { name: "İllerde ara" }).fill("erz");
+  await expect(table.locator("tbody tr")).toHaveCount(3);
+  await page.getByRole("searchbox", { name: "İllerde ara" }).fill("");
+
+  await table.getByRole("link", { name: "İstanbul" }).click();
   await expect(page.getByRole("heading", { level: 1, name: "İstanbul" })).toBeVisible();
   await page.getByRole("link", { name: "Haritada aç", exact: true }).click();
 
@@ -285,6 +308,17 @@ test("static pages, JSON-LD Dataset markup, CSV downloads, and mobile layout", a
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth);
     expect(overflow, `horizontal overflow on ${route}`).toBe(false);
   }
+
+  // On a phone the provinces table scrolls sideways in its box; the names and their "İl" header stay at its left.
+  await page.goto("il/");
+  const box = page.getByRole("table").locator("xpath=..");
+  await box.evaluate((element) => { element.scrollLeft = element.scrollWidth; });
+  const left = async (locator: Locator) => (await locator.boundingBox())!.x;
+  const boxLeft = await left(box);
+  // Within the box's 1 px border.
+  expect(Math.abs(await left(page.getByRole("columnheader", { name: "İl", exact: true })) - boxLeft)).toBeLessThanOrEqual(2);
+  expect(Math.abs(await left(page.locator("tbody tr").nth(1).locator("th")) - boxLeft)).toBeLessThanOrEqual(2);
+  expect(await left(page.getByRole("columnheader", { name: "Güncel", exact: true }))).toBeLessThan(boxLeft);
 
   expect(errors).toEqual([]);
 });
