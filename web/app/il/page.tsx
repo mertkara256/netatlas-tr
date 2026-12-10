@@ -1,15 +1,17 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import ProvinceHighlights from "@/components/ProvinceHighlights";
 import ProvinceTable, { type ProvinceRow } from "@/components/ProvinceTable";
 import SiteHeader from "@/components/SiteHeader";
 import { fiberLead } from "@/lib/btk";
 import { NATIONAL, periodText, type Area } from "@/lib/data";
 import { inYear } from "@/lib/format";
-import { readProvinces } from "@/lib/serverData";
+import { provinceHighlights } from "@/lib/highlights";
+import { readProvinceDevices, readProvinces } from "@/lib/serverData";
 import { provincePath } from "@/lib/slug";
 import styles from "../pages.module.css";
 
-// The year the table compares today's speeds with.
+// The year the table and the highlights compare today's speeds with.
 const THEN = "2019";
 
 export const metadata: Metadata = {
@@ -41,6 +43,13 @@ export default async function ProvincesPage() {
   const rows = Object.entries(provinces)
     .map(([code, p]) => row(code, p, provincePath(p.ad)))
     .sort((a, b) => a.name.localeCompare(b.name, "tr"));
+  const highlights = provinceHighlights({
+    provinces,
+    national,
+    devices: await readProvinceDevices(current.id),
+    then: THEN,
+    now: current.id,
+  });
 
   return (
     <>
@@ -51,6 +60,8 @@ export default async function ProvincesPage() {
         81 ilde ölçülen ortalama sabit internet hızı ve BTK erişim verisi. Tablo sütun başlıklarıyla sıralanır; ayrıntı
         ve ilçeler için ilin adına tıkla.
       </p>
+      <ProvinceHighlights highlights={highlights} provinces={provinces} national={national} then={THEN} now={current} />
+      <h2>Tüm iller</h2>
       <ProvinceTable
         national={row(NATIONAL, national)}
         provinces={rows}
