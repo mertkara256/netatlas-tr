@@ -1,0 +1,221 @@
+.toolbar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 10px;
+}
+
+.toolbar input {
+  width: min(240px, 100%);
+  padding: 7px 11px;
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+  font-size: 14px;
+}
+
+.count {
+  color: var(--muted);
+  font-size: 13px;
+}
+
+/* The bars take the panel charts' colours (CHART in lib/colors.ts): a province in categorical slot 1, Türkiye in
+   the de-emphasis grey. --value is the width of the speed figure before each bar, --track the bar's full length. */
+.box {
+  --bar: #2a78d6;
+  --national-color: #898781;
+  --value: 42px;
+  --track: 120px;
+  overflow-x: auto;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--surface);
+}
+
+@media (prefers-color-scheme: dark) {
+  :global(:root:not([data-theme="light"])) .box {
+    --bar: #3987e5;
+  }
+}
+
+:global(:root[data-theme="dark"]) .box {
+  --bar: #3987e5;
+}
+
+/* Clipping does not make the box a scroll container, as auto does, so the header sticks to the page. */
+.box[data-fits] {
+  overflow: clip;
+}
+
+@media (max-width: 640px) {
+  .box {
+    --track: 64px;
+  }
+}
+
+/* Separate borders, so a stuck header or name cell keeps its own. */
+.table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  font-size: 14px;
+}
+
+.table th,
+.table td {
+  padding: 7px 12px;
+  border-bottom: 1px solid var(--border);
+  text-align: left;
+  white-space: nowrap;
+}
+
+.table tbody tr:last-child > * {
+  border-bottom: 0;
+}
+
+.table thead {
+  position: sticky;
+  top: 0;
+  z-index: 3;
+}
+
+.table thead th {
+  background: var(--surface);
+  font-size: 13px;
+  line-height: 1.3;
+  vertical-align: bottom;
+}
+
+.table thead button {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--ink);
+  font: inherit;
+  font-weight: 600;
+  text-align: inherit;
+  cursor: pointer;
+}
+
+.table thead button:focus-visible,
+.toolbar input:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* A column group's name over a rule that stops short of its neighbour's. */
+.table .group {
+  position: relative;
+  padding-bottom: 6px;
+  border-bottom: 0;
+  color: var(--muted);
+  font-weight: 500;
+  text-align: center;
+}
+
+.group::after {
+  position: absolute;
+  right: 12px;
+  bottom: 0;
+  left: 12px;
+  height: 1px;
+  background: var(--border-strong);
+  content: "";
+}
+
+/* The names stay in view while the box scrolls sideways; there they get an edge. The header's "İl" is the first
+   cell of its first row only: the second row starts with a speed column. */
+.table thead tr:first-child th:first-child,
+.table tbody th {
+  position: sticky;
+  left: 0;
+  z-index: 2;
+  background-color: var(--surface);
+}
+
+.box:not([data-fits]) thead tr:first-child th:first-child,
+.box:not([data-fits]) tbody th {
+  box-shadow: inset -1px 0 0 var(--border);
+}
+
+.table tbody th {
+  font-weight: 400;
+}
+
+.table tbody a {
+  color: var(--accent);
+  text-underline-offset: 2px;
+}
+
+.table tbody tr:hover > * {
+  background-image: linear-gradient(var(--wash), var(--wash));
+}
+
+.table .national > * {
+  font-weight: 600;
+}
+
+/* Under Türkiye's row and under the header, a firmer rule. */
+.table .national > *,
+.table thead tr:last-child th,
+.table thead th[rowspan] {
+  border-bottom-color: var(--border-strong);
+}
+
+.num {
+  text-align: right !important;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Türkiye's value as a line down the column: each cell draws its piece, over its bottom border too, so the
+   pieces join. The bars pass over it. */
+.speed {
+  position: relative;
+}
+
+.speed::before {
+  position: absolute;
+  top: 0;
+  bottom: -1px;
+  left: calc(12px + var(--value) + 8px + var(--track) * var(--national) - 1px);
+  width: 2px;
+  background: var(--national-color);
+  content: "";
+}
+
+.speedInner {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.value {
+  width: var(--value);
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+.track {
+  position: relative;
+  z-index: 1;
+  width: var(--track);
+  height: 8px;
+}
+
+/* Square where it starts, rounded where the value ends. */
+.bar {
+  display: block;
+  height: 100%;
+  border-radius: 0 4px 4px 0;
+  background: var(--bar);
+}
+
+.national .bar {
+  background: var(--national-color);
+}
+
+.empty {
+  color: var(--muted);
+}
