@@ -18,6 +18,17 @@ export type ProvinceFile = {
 export const readProvinces = () => readData<ProvinceFile>("iller.json");
 export const readDistricts = () => readData<Record<string, Area>>("ilceler.json");
 
+/** Each province's devices in a period ("guncel"), by code, from the pipeline's data/processed/iller_hiz.csv: the
+ *  site data weights by devices but does not carry their counts. Türkiye's own row ("00") is left out. */
+export async function readProvinceDevices(period: string): Promise<Record<string, number>> {
+  const csv = await readFile(path.join(process.cwd(), "..", "data", "processed", "iller_hiz.csv"), "utf8");
+  const [header, ...lines] = csv.trim().split(/\r?\n/).map((line) => line.split(","));
+  const [code, donem, cihaz] = ["il_kodu", "donem", "cihaz"].map((name) => header.indexOf(name));
+  return Object.fromEntries(lines
+    .filter((cells) => cells[donem] === period && cells[code] !== "00")
+    .map((cells) => [cells[code], Number(cells[cihaz])]));
+}
+
 /** A row of data/processed/oecd_genisbant.csv (pipeline/oecd.py): an OECD member's fixed subscriptions per
  *  100 inhabitants and fiber's share of them (0–1) in one quarter ("2025-Q4"), each with its rank among the
  *  38, and the day the OECD's data was read. */

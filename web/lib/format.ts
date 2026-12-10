@@ -24,6 +24,9 @@ export function inYear(year: number | string): string {
   return `${y}'${y % 10 ? BY_DIGIT[y % 10] : y % 100 ? BY_TENS[(y % 100) / 10] : "de"}`;
 }
 
+/** "2019'dan", "2020'den", "2024'ten": the ablative is the locative with an n. */
+export const fromYear = (year: number | string): string => `${inYear(year)}n`;
+
 // The possessive suffix a whole number takes as it is read aloud, chosen the same way: biri, ikisi, üçü ... dokuzu;
 // onu, yirmisi ... doksanı; yüzü, bini, sıfırı.
 const OF_DIGIT = ["", "i", "si", "ü", "ü", "i", "sı", "si", "i", "u"];
