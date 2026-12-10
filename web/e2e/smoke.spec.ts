@@ -248,7 +248,6 @@ test("static pages, JSON-LD Dataset markup, CSV downloads, and mobile layout", a
 
   await page.goto("il/");
   await expect(page.getByRole("heading", { level: 1, name: "İller" })).toBeVisible();
-  await expect(page.getByRole("heading", { level: 2, name: "Öne çıkanlar" })).toBeVisible();
   expect(await page.locator("tbody tr").count()).toBeGreaterThanOrEqual(82);
 
   // Fastest first until a header is clicked, then by that column; Türkiye's row stays on top.

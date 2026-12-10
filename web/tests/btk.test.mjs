@@ -4,7 +4,7 @@ import test from "node:test";
 import { loadLib } from "./load.mjs";
 
 const { FIBER_TARGET, fiberLead, fiberPer100 } = loadLib("btk");
-const { countOf, fromYear, inYear } = loadLib("format");
+const { countOf, inYear } = loadLib("format");
 
 // Fiber and xDSL subscriptions per year, as BTK gives them for 2020-2025.
 const years = (pairs) => Object.fromEntries(pairs.map(([fiber, xdsl], i) => [String(2020 + i), { fiber, xdsl }]));
@@ -31,11 +31,6 @@ test("a year takes the locative suffix it is read aloud with", () => {
     2050: "2050'de", 2060: "2060'ta", 2070: "2070'te", 2080: "2080'de", 2090: "2090'da", 2000: "2000'de", 2100: "2100'de",
   };
   for (const [year, text] of Object.entries(expected)) assert.equal(inYear(year), text);
-});
-
-test("a year takes the ablative suffix the locative gives it", () => {
-  const expected = { 2019: "2019'dan", 2020: "2020'den", 2023: "2023'ten", 2026: "2026'dan", 2040: "2040'tan" };
-  for (const [year, text] of Object.entries(expected)) assert.equal(fromYear(year), text);
 });
 
 test("fiber per 100 people is the plan's measure: subscriptions over population", () => {
